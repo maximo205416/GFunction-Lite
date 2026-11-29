@@ -1,3 +1,4 @@
+
 :root {
   --bg: #09141d;
   --bg-2: #0d1d2d;
@@ -46,10 +47,17 @@ button,
   text-rendering: optimizeLegibility;
 }
 
+button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+
 img {
   max-width: 100%;
   display: block;
 }
+
+/* ESTRUCTURA PRINCIPAL */
 
 .page-shell {
   position: relative;
@@ -104,6 +112,8 @@ img {
   margin: 0 auto;
 }
 
+/* PANTALLAS */
+
 .screen {
   display: none;
   min-height: 70vh;
@@ -126,6 +136,8 @@ img {
   text-align: center;
 }
 
+/* TEXTOS */
+
 .eyebrow {
   color: var(--primary);
   text-transform: uppercase;
@@ -135,7 +147,10 @@ img {
   margin: 0 0 0.6rem;
 }
 
-h1, h2, h3, p {
+h1,
+h2,
+h3,
+p {
   margin: 0;
 }
 
@@ -152,6 +167,8 @@ h1 {
   font-size: 1rem;
   line-height: 1.5;
 }
+
+/* BOTÓN PRINCIPAL */
 
 .cta-row {
   display: flex;
@@ -171,6 +188,7 @@ h1 {
   --h: 100px;
   --r: 9999px;
   --tr: 25%;
+
   z-index: 500;
   position: relative;
   width: var(--w);
@@ -198,10 +216,7 @@ h1 {
   filter: none;
 }
 
-.box:before {
-  content: none;
-}
-
+.box:before,
 .box:after {
   content: none;
 }
@@ -219,7 +234,10 @@ h1 {
   box-shadow: 0 10px 22px rgba(7, 15, 26, 0.15);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
 }
 
 .start-btn .text {
@@ -266,11 +284,16 @@ h1 {
   transform: scale(0.96);
 }
 
+/* BOTONES SECUNDARIOS Y DESCARGAS */
+
 .ghost-button,
 .back-button,
 .download-button,
 .modal-button {
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .download-button,
@@ -331,21 +354,11 @@ h1 {
   background: rgba(255, 255, 255, 0.07);
 }
 
-.modal-button {
-  min-width: 120px;
+.download-button .text {
+  font-size: 1rem;
 }
 
-.modal-button-secondary {
-  color: #f3f9ff;
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(255, 255, 255, 0.18);
-}
-
-.modal-button-primary {
-  color: #ffffff;
-  background: rgba(125, 211, 252, 0.12);
-  border-color: rgba(255, 255, 255, 0.18);
-}
+/* CABECERAS Y TARJETAS */
 
 .section-header {
   display: flex;
@@ -385,6 +398,22 @@ h1 {
   backdrop-filter: blur(18px);
 }
 
+.version-card,
+.eeg-card {
+  min-width: 0;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.version-card:hover,
+.eeg-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.07);
+}
+
 .card-top {
   display: flex;
   align-items: flex-start;
@@ -404,6 +433,7 @@ h1 {
   text-transform: uppercase;
   background: rgba(125, 211, 252, 0.12);
   color: var(--primary);
+  flex-shrink: 0;
 }
 
 .badge.beta {
@@ -415,11 +445,13 @@ h1 {
   font-size: 1.08rem;
   font-weight: 700;
   letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
 }
 
 .card-meta {
   color: var(--muted);
   font-size: 0.9rem;
+  line-height: 1.45;
 }
 
 .empty-card {
@@ -429,6 +461,8 @@ h1 {
   place-items: center;
   text-align: center;
 }
+
+/* MODAL */
 
 .modal-backdrop {
   position: fixed;
@@ -453,6 +487,7 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
+  animation: modal-appear 0.22s ease both;
 }
 
 .modal-panel h3 {
@@ -464,6 +499,8 @@ h1 {
   color: var(--muted);
   line-height: 1.5;
 }
+
+/* BOTONES DEL MODAL */
 
 .modal-actions {
   display: flex;
@@ -477,7 +514,11 @@ h1 {
   padding: 0.9rem 1.2rem;
   border-radius: 14px;
   font-weight: 700;
-  transition: transform 0.2s ease, opacity 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .modal-button:hover {
@@ -491,10 +532,60 @@ h1 {
 }
 
 .modal-button-primary {
-  background: linear-gradient(135deg, rgba(125, 211, 252, 0.26), rgba(110, 231, 183, 0.18));
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(
+    135deg,
+    rgba(125, 211, 252, 0.26),
+    rgba(110, 231, 183, 0.18)
+  );
+  border: 1px solid rgba(125, 211, 252, 0.25);
   color: var(--text);
 }
+
+.modal-button-offline {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--text);
+}
+
+/* DISTRIBUCIÓN DE LAS TRES OPCIONES */
+
+.download-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.download-options .modal-button {
+  min-width: 0;
+  width: 100%;
+  padding: 0.9rem 0.5rem;
+  font-size: 0.88rem;
+}
+
+.download-options #download-modal-cancel {
+  grid-column: 1 / -1;
+}
+
+.download-options .modal-button-primary,
+.download-options .modal-button-offline {
+  min-height: 54px;
+}
+
+/* ANIMACIONES */
+
+@keyframes modal-appear {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* DISEÑO PARA MÓVILES */
 
 @media (max-width: 680px) {
   .page-shell {
@@ -530,5 +621,32 @@ h1 {
 
   .download-button {
     width: 100%;
+  }
+
+  .modal-panel {
+    padding: 1.3rem;
+  }
+
+  .download-options {
+    gap: 0.55rem;
+  }
+
+  .download-options .modal-button {
+    font-size: 0.82rem;
+    padding-inline: 0.35rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .card-list {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-panel {
+    padding: 1.1rem;
+  }
+
+  .download-options .modal-button {
+    font-size: 0.76rem;
   }
 }
