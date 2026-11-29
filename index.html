@@ -112,16 +112,24 @@
     </div>
 
     <div id="download-modal" class="modal-backdrop hidden" aria-hidden="true">
-      <div class="modal-panel glass-panel" role="dialog" aria-modal="true" aria-labelledby="download-modal-title">
-        <p class="eyebrow">Confirmación</p>
-        <h3 id="download-modal-title">Descargar archivo</h3>
-        <p id="download-modal-message">¿Quieres descargar este archivo?</p>
-        <div class="modal-actions">
-          <button class="modal-button modal-button-secondary" type="button" id="download-modal-cancel">Cancelar</button>
-          <button class="modal-button modal-button-primary" type="button" id="download-modal-confirm">Descargar</button>
-        </div>
-      </div>
+  <div class="modal-panel glass-panel" role="dialog" aria-modal="true" aria-labelledby="download-modal-title">
+    <p class="eyebrow">Descargas</p>
+    <h3 id="download-modal-title">¿Qué edición quieres?</h3>
+    <p id="download-modal-message">Selecciona tu edición de GFunction Lite.</p>
+
+    <div class="modal-actions download-options">
+      <button class="modal-button modal-button-secondary" type="button" id="download-modal-cancel">
+        Cancelar
+      </button>
+      <button class="modal-button modal-button-primary" type="button" id="download-modal-confirm">
+        <span>Con conexión</span>
+      </button>
+      <button class="modal-button modal-button-offline" type="button" id="download-modal-offline">
+        <span>Sin conexión</span>
+      </button>
     </div>
+  </div>
+</div>
 
     <script src="app.js"></script>
   </body>
