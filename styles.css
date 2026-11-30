@@ -601,21 +601,75 @@ p {
   box-shadow: 0 9px 22px rgba(67,87,130,.12);
 }
 
-/* BOTONES DE VERSIONES BETA */
-.beta-container .download-button,
-#beta-container .download-button {
-  background: linear-gradient(120deg, #a9c8ff, #8baff0);
-  color: #263d64;
-  box-shadow: 0 8px 20px rgba(139,175,240,.22);
+
+/* =====================================
+   SOFT HORIZON — NAVEGACIÓN
+===================================== */
+
+/* BOTÓN VERSIONES BETA */
+.section-header > button[data-screen="beta"] {
+  position: relative;
+  padding: 13px 22px;
+  min-height: 47px;
+  border: 1px solid rgba(255,255,255,.95);
+  border-radius: 16px;
+  color: #64799e;
+  background: linear-gradient(
+    135deg,
+    rgba(255,255,255,.95),
+    rgba(235,242,255,.85)
+  );
+  box-shadow:
+    0 5px 15px rgba(104,132,180,.08),
+    inset 0 1px 2px rgba(255,255,255,.9);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .3s ease;
 }
 
-.beta-container .download-button:hover,
-#beta-container .download-button:hover {
+.section-header > button[data-screen="beta"]:hover {
+  color: #f36f50;
+  background: white;
+  border-color: rgba(255,151,121,.35);
   transform: translateY(-3px);
-  box-shadow: 0 13px 26px rgba(139,175,240,.3);
+  box-shadow: 0 10px 24px rgba(104,132,180,.14);
 }
 
-.beta-container .download-button .btn-icon,
-#beta-container .download-button .btn-icon {
-  background: rgba(255,255,255,.35);
+/* FLECHAS PARA VOLVER ATRÁS */
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  min-height: 46px;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,.95);
+  border-radius: 16px;
+  color: #7185a7;
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,.98),
+    rgba(235,242,255,.85)
+  );
+  box-shadow: 0 5px 15px rgba(104,132,180,.09);
+  font-size: 22px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .3s ease;
+}
+
+.back-button:hover {
+  color: white;
+  background: linear-gradient(135deg, #ff9878, #ff704f);
+  border-color: transparent;
+  transform: translateX(-3px);
+  box-shadow: 0 8px 20px rgba(255,116,79,.24);
+}
+
+.back-button:active,
+.section-header > button[data-screen="beta"]:active {
+  transform: scale(.96);
 }
