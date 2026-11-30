@@ -1,4 +1,3 @@
-
 const GFUNCTION_CONFIG = {
   github: {
     owner: "maximo205416",
@@ -11,11 +10,9 @@ const GFUNCTION_CONFIG = {
 };
 
 // ELEMENTOS HTML
-
 const stableContainer = document.getElementById("stable-container");
 const betaContainer = document.getElementById("beta-container");
 const eegContainer = document.getElementById("eeg-container");
-
 const downloadModal = document.getElementById("download-modal");
 const downloadModalMessage = document.getElementById("download-modal-message");
 const downloadModalConfirm = document.getElementById("download-modal-confirm");
@@ -32,7 +29,6 @@ const screens = {
 };
 
 // CONFIGURACIÓN DE GITHUB
-
 function getGithubConfig() {
   return GFUNCTION_CONFIG.github;
 }
@@ -53,24 +49,19 @@ function getRawUrl(filePath) {
 }
 
 // NAVEGACIÓN
-
 function setScreen(name) {
   Object.entries(screens).forEach(([key, element]) => {
-    element.classList.toggle("active", key === name);
+    if (element) element.classList.toggle("active", key === name);
   });
 }
 
 // DESCARGAS
-
 function triggerForcedDownload(url, fileName) {
   const link = document.createElement("a");
-
   link.href = url;
   link.rel = "noopener noreferrer";
-  link.target = "_self";
   link.style.display = "none";
-  link.setAttribute("download", fileName || "download");
-
+  link.download = fileName || "download";
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -82,50 +73,33 @@ async function directDownload(url, fileName) {
   try {
     const response = await fetch(url, {
       method: "GET",
-      headers: {
-        Accept: "*/*"
-      },
+      headers: { Accept: "*/*" },
       cache: "no-store"
     });
 
-    if (!response.ok) {
-      throw new Error(`Error al descargar: ${response.status}`);
-    }
+    if (!response.ok) throw new Error(`Error al descargar: ${response.status}`);
 
     const blob = await response.blob();
     const objectUrl = URL.createObjectURL(blob);
-
     triggerForcedDownload(objectUrl, fileName);
-
-    setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
-    return;
-
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 5000);
   } catch (error) {
-    console.warn("No se pudo descargar como blob, usando fallback:", error);
+    console.warn("No se pudo descargar como archivo; se usará el enlace directo:", error);
+    const link = document.createElement("a");
+    link.href = url;
+    link.rel = "noopener noreferrer";
+    link.style.display = "none";
+    link.download = fileName || "download";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   }
-
-  const fallback = document.createElement("a");
-
-  fallback.href = url;
-  fallback.rel = "noopener noreferrer";
-  fallback.target = "_self";
-  fallback.style.display = "none";
-  fallback.setAttribute("download", fileName || "download");
-
-  document.body.appendChild(fallback);
-  fallback.click();
-  fallback.remove();
 }
 
 async function downloadSelectedFile(file) {
   if (!file) return;
-
   const url = file.download_url || getRawUrl(file.path);
-
-  await directDownload(
-    url,
-    file.name || "GFunction-Lite.txt"
-  );
+  await directDownload(url, file.name || "GFunction-Lite.txt");
 }
 
 function wait(ms) {
@@ -133,22 +107,31 @@ function wait(ms) {
 }
 
 // MENSAJES Y TARJETAS VACÍAS
-
 function renderEmpty(container, message) {
+  if (!container) return;
   const empty = document.createElement("div");
-
   empty.className = "empty-card";
   empty.textContent = message;
-
   container.innerHTML = "";
   container.appendChild(empty);
 }
 
-// MODAL DE DESCARGA
+// CAMBIAR TEXTO DE UN BOTÓN SIN ALTERAR SU DISEÑO
+function setButtonLabel(button, label) {
+  if (!button) return;
+  const textElement = button.querySelector(".text") || button.querySelector("span");
+  if (textElement) {
+    textElement.textContent = label;
+    return;
+  }
+  button.textContent = label;
+}
 
+// MODAL DE DESCARGA
 function openDownloadModal(file) {
-  const isVersionGroup =
-    Object.prototype.hasOwnProperty.call(file, "online") ||
+  if (!file || !downloadModal) return;
+
+  const isVersionGroup = Object.prototype.hasOwnProperty.call(file, "online") ||
     Object.prototype.hasOwnProperty.call(file, "offline");
 
   const onlineFile = isVersionGroup ? file.online : file;
@@ -161,28 +144,18 @@ function openDownloadModal(file) {
   };
 
   const title = file.title || file.name || "GFunction Lite";
-
   if (downloadModalMessage) {
-    downloadModalMessage.textContent =
-      `Selecciona cómo quieres descargar ${title}.`;
+    downloadModalMessage.textContent = `Selecciona cómo quieres descargar ${title}.`;
   }
 
   if (downloadModalConfirm) {
-    downloadModalConfirm.style.display =
-      onlineFile || (!isVersionGroup && file) ? "" : "none";
-
-    const confirmText = downloadModalConfirm.querySelector("span");
-
-    if (confirmText) {
-      confirmText.textContent = isVersionGroup
-        ? "Con conexión"
-        : "Descargar";
-    }
+    downloadModalConfirm.style.display = onlineFile || (!isVersionGroup && file) ? "" : "none";
+    setButtonLabel(downloadModalConfirm, isVersionGroup ? "Con conexión" : "Descargar");
   }
 
   if (downloadModalOffline) {
-    downloadModalOffline.style.display =
-      offlineFile ? "" : "none";
+    downloadModalOffline.style.display = offlineFile ? "" : "none";
+    setButtonLabel(downloadModalOffline, "Paquete sin conexión");
   }
 
   downloadModal.classList.remove("hidden");
@@ -191,19 +164,16 @@ function openDownloadModal(file) {
 
 function closeDownloadModal() {
   pendingDownloadAction = null;
-
+  if (!downloadModal) return;
   downloadModal.classList.add("hidden");
   downloadModal.setAttribute("aria-hidden", "true");
 }
 
-// BOTÓN DE DESCARGA
-
+// BOTONES DE DESCARGA
 function createDownloadButton(file) {
   const button = document.createElement("button");
-
   button.type = "button";
   button.className = "box start-btn fx-layer download-button";
-
   button.style.setProperty("--w", "100%");
   button.style.setProperty("--h", "52px");
   button.style.setProperty("--tr", "18%");
@@ -216,120 +186,96 @@ function createDownloadButton(file) {
   btnIcon.className = "btn-icon";
   btnIcon.setAttribute("aria-hidden", "true");
 
-  const svg = document.createElementNS(
-    "http://www.w3.org/2000/svg",
-    "svg"
-  );
-
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("class", "svg");
   svg.setAttribute("viewBox", "0 0 1024 1024");
   svg.setAttribute("version", "1.1");
 
-  const path = document.createElementNS(
-    "http://www.w3.org/2000/svg",
-    "path"
-  );
-
-  path.setAttribute(
-    "d",
-    "M779.180132 473.232045 322.354755 16.406668c-21.413706-21.413706-56.121182-21.413706-77.534887 0-21.413706 21.413706-21.413706 56.122205 0 77.534887l418.057421 418.057421L244.819868 930.057421c-21.413706 21.413706-21.413706 56.122205 0 77.534887 10.706853 10.706853 24.759917 16.059767 38.767955 16.059767s28.061103-5.353938 38.767955-16.059767L779.180132 550.767955C800.593837 529.35425 800.593837 494.64575 779.180132 473.232045z"
-  );
-
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", "M779.180132 473.232045 322.354755 16.406668c-21.413706-21.413706-56.121182-21.413706-77.534887 0-21.413706 21.413706-21.413706 56.122205 0 77.534887l418.057421 418.057421L244.819868 930.057421c-21.413706 21.413706-21.413706 56.122205 0 77.534887 10.706853 10.706853 24.759917 16.059767 38.767955 16.059767s28.061103-5.353938 38.767955-16.059767L779.180132 550.767955C800.593837 529.35425 800.593837 494.64575 779.180132 473.232045z");
   svg.appendChild(path);
   btnIcon.appendChild(svg);
 
   const circle = document.createElement("span");
-
   circle.className = "circle-overlay";
   circle.setAttribute("aria-hidden", "true");
 
   button.appendChild(text);
   button.appendChild(btnIcon);
   button.appendChild(circle);
-
-  button.addEventListener("click", () => {
-    openDownloadModal(file);
-  });
-
+  button.addEventListener("click", () => openDownloadModal(file));
   return button;
 }
 
 // IDENTIFICACIÓN DE VERSIONES
-
 function parseVersionFile(fileName) {
-  const cleaned = fileName.replace(/\.txt$/i, "");
+  const cleaned = String(fileName || "").replace(/\.(txt|zip)$/i, "");
+  const normalized = cleaned
+    .replace(/_ni$/i, "")
+    .replace(/^GFunction-Lite(?:-Offline)?[-_\s]*/i, "");
 
-  const match = cleaned.match(
-    /GFunction-Lite[_\s]+V?(\d+\.\d+)(?:[_\s]+Beta(?:[_\s]*(\d+))?)?/i
-  );
-
+  const match = normalized.match(/^V?(\d+\.\d+)(?:[-_\s]*Beta(?:[-_\s]*(\d+))?)?/i);
   if (!match) {
     return {
-      kind: "stable",
-      title: cleaned || "Versión"
+      kind: /beta/i.test(cleaned) ? "beta" : "stable",
+      title: cleaned || "Versión",
+      key: cleaned.toLowerCase()
     };
   }
 
   const [, version, betaNumber] = match;
-
-  if (betaNumber) {
-    return {
-      kind: "beta",
-      title: `V${version} Beta ${betaNumber}`
-    };
-  }
-
-  if (/Beta/i.test(cleaned)) {
-    return {
-      kind: "beta",
-      title: `V${version} Beta`
-    };
-  }
-
+  const isBeta = /beta/i.test(normalized);
   return {
-    kind: "stable",
-    title: `V${version}`
+    kind: isBeta ? "beta" : "stable",
+    title: isBeta ? `V${version} Beta${betaNumber ? ` ${betaNumber}` : ""}` : `V${version}`,
+    key: `${version.toLowerCase()}-${isBeta ? `beta-${betaNumber || "0"}` : "stable"}`
   };
 }
 
 function getVersionNumber(fileName) {
-  const match = fileName.match(/V?(\d+)\.(\d+)/i);
-
+  const match = String(fileName || "").match(/V?(\d+)\.(\d+)/i);
   if (!match) return -1;
-
-  return Number(match[1]) + Number(match[2]) / 100;
+  return Number(match[1]) * 100000 + Number(match[2]);
 }
 
-// AGRUPACIÓN DE VERSIONES CON Y SIN CONEXIÓN
-
+// DETECTAR TXT, ZIP Y ANTIGUOS ARCHIVOS _ni.txt
 function classifyVersionFiles(files) {
-  return files.filter((file) => /\.txt$/i.test(file.name));
+  return files.filter((file) => /\.(txt|zip)$/i.test(file.name));
 }
 
 function groupVersionFiles(files) {
   const groups = new Map();
 
   files.forEach((file) => {
-    const isOffline = /_ni\.txt$/i.test(file.name);
+    const name = String(file.name || "");
+    const isOfflinePackage = /-Offline-.*\.zip$/i.test(name) || /-Offline-V?\d/i.test(name) && /\.zip$/i.test(name);
+    const isLegacyOffline = /_ni\.txt$/i.test(name);
+    const isOnlineDictionary = /\.txt$/i.test(name) && !isLegacyOffline;
 
-    const baseName = file.name.replace(/_ni\.txt$/i, ".txt");
-    const key = baseName.toLowerCase();
+    if (!isOfflinePackage && !isLegacyOffline && !isOnlineDictionary) return;
+
+    const parsed = parseVersionFile(name);
+    const key = parsed.key;
 
     if (!groups.has(key)) {
       groups.set(key, {
-        name: baseName,
-        title: parseVersionFile(baseName).title,
+        name,
+        title: parsed.title,
         online: null,
-        offline: null
+        offline: null,
+        offlineDictionary: null
       });
     }
 
     const group = groups.get(key);
-
-    if (isOffline) {
+    if (isOfflinePackage) {
       group.offline = file;
-    } else {
+    } else if (isLegacyOffline) {
+      group.offlineDictionary = file;
+      if (!group.offline) group.offline = file;
+    } else if (isOnlineDictionary) {
       group.online = file;
+      group.name = file.name;
     }
   });
 
@@ -338,71 +284,47 @@ function groupVersionFiles(files) {
 
 function getLatestStableFile(files) {
   if (!files.length) return null;
-
-  return [...files].sort(
-    (a, b) => getVersionNumber(b.name) - getVersionNumber(a.name)
-  )[0];
+  return [...files].sort((a, b) => getVersionNumber(b.name) - getVersionNumber(a.name))[0];
 }
 
 // DESCARGA DE LA ÚLTIMA VERSIÓN ESTABLE
-
 async function downloadLatestStable(downloadAll = false) {
   try {
-    const rootFiles = await fetchRepoFiles(
-      getGithubConfig().versionsPath || ""
-    );
-
-    const stableFiles = groupVersionFiles(
-      classifyVersionFiles(rootFiles)
-    )
-      .filter((file) => !/beta/i.test(file.name))
-      .sort(
-        (a, b) => getVersionNumber(b.name) - getVersionNumber(a.name)
-      );
+    const rootFiles = await fetchRepoFiles(getGithubConfig().versionsPath || "");
+    const stableFiles = groupVersionFiles(classifyVersionFiles(rootFiles))
+      .filter((file) => !/beta/i.test(file.title))
+      .sort((a, b) => getVersionNumber(b.name) - getVersionNumber(a.name));
 
     if (!stableFiles.length) {
       setScreen("downloads");
       return;
     }
 
-    const filesToDownload = downloadAll
-      ? stableFiles
-      : [getLatestStableFile(stableFiles)];
-
+    const filesToDownload = downloadAll ? stableFiles : [getLatestStableFile(stableFiles)];
     for (const file of filesToDownload) {
       if (!file) continue;
 
-      const selectedFile = file.online || file.offline;
-
+      // La descarga rápida siempre instala el diccionario TXT, nunca el ZIP.
+      const selectedFile = file.online || file.offlineDictionary;
       if (!selectedFile) continue;
 
-      const link =
-        selectedFile.download_url || getRawUrl(selectedFile.path);
-
+      const link = selectedFile.download_url || getRawUrl(selectedFile.path);
       await directDownload(link, selectedFile.name);
       await wait(400);
     }
-
   } catch (error) {
-    console.warn(
-      "No se pudo descargar la versión solicitada:",
-      error
-    );
-
+    console.warn("No se pudo descargar la versión solicitada:", error);
     setScreen("downloads");
   }
 }
 
-// TARJETAS DE VERSIONES ESTABLES
-
-function renderStableCards(files) {
-  stableContainer.innerHTML = "";
+// TARJETAS DE VERSIONES ESTABLES Y BETA
+function renderVersionCards(container, files, badgeText, emptyMessage) {
+  if (!container) return;
+  container.innerHTML = "";
 
   if (!files.length) {
-    renderEmpty(
-      stableContainer,
-      "No hay versiones publicadas oficialmente en GitHub."
-    );
+    renderEmpty(container, emptyMessage);
     return;
   }
 
@@ -414,8 +336,8 @@ function renderStableCards(files) {
     top.className = "card-top";
 
     const badge = document.createElement("span");
-    badge.className = "badge";
-    badge.textContent = "Estable";
+    badge.className = badgeText === "Beta" ? "badge beta" : "badge";
+    badge.textContent = badgeText;
 
     const title = document.createElement("span");
     title.className = "card-title";
@@ -426,83 +348,38 @@ function renderStableCards(files) {
 
     const meta = document.createElement("p");
     meta.className = "card-meta";
-
-    if (file.online && file.offline) {
-      meta.textContent = "Ediciones con y sin conexión";
+    if (file.offline && file.online) {
+      meta.textContent = "Diccionario con conexión y paquete Offline disponibles";
+    } else if (file.offline) {
+      meta.textContent = "Paquete Offline disponible";
     } else if (file.online) {
-      meta.textContent = "Edición con conexión";
+      meta.textContent = "Diccionario con conexión";
     } else {
-      meta.textContent = "Edición sin conexión";
+      meta.textContent = "Archivo disponible";
     }
 
     card.appendChild(top);
     card.appendChild(meta);
     card.appendChild(createDownloadButton(file));
-
-    stableContainer.appendChild(card);
+    container.appendChild(card);
   });
 }
 
-// TARJETAS DE VERSIONES BETA
+function renderStableCards(files) {
+  renderVersionCards(stableContainer, files, "Estable", "No hay versiones publicadas oficialmente en GitHub.");
+}
 
 function renderBetaCards(files) {
-  betaContainer.innerHTML = "";
-
-  if (!files.length) {
-    renderEmpty(
-      betaContainer,
-      "No hay Betas publicadas. La Beta 3 no aparecerá hasta que exista oficialmente en GitHub."
-    );
-    return;
-  }
-
-  files.forEach((file) => {
-    const card = document.createElement("article");
-    card.className = "version-card";
-
-    const top = document.createElement("div");
-    top.className = "card-top";
-
-    const badge = document.createElement("span");
-    badge.className = "badge beta";
-    badge.textContent = "Beta";
-
-    const title = document.createElement("span");
-    title.className = "card-title";
-    title.textContent = file.title;
-
-    top.appendChild(badge);
-    top.appendChild(title);
-
-    const meta = document.createElement("p");
-    meta.className = "card-meta";
-
-    if (file.online && file.offline) {
-      meta.textContent = "Ediciones con y sin conexión";
-    } else if (file.online) {
-      meta.textContent = "Edición con conexión";
-    } else {
-      meta.textContent = "Edición sin conexión";
-    }
-
-    card.appendChild(top);
-    card.appendChild(meta);
-    card.appendChild(createDownloadButton(file));
-
-    betaContainer.appendChild(card);
-  });
+  renderVersionCards(betaContainer, files, "Beta", "No hay Betas publicadas en GitHub.");
 }
 
 // TARJETAS EEG
-
 function renderEegCards(files) {
+  if (!eegContainer) return;
   eegContainer.innerHTML = "";
 
   if (!files.length) {
-    renderEmpty(
-      eegContainer,
-      "No hay archivos EEG publicados oficialmente en GitHub."
-    );
+    renderEmpty(eegContainer, "No hay archivos EEG publicados oficialmente en GitHub.");
     return;
   }
 
@@ -521,13 +398,11 @@ function renderEegCards(files) {
     card.appendChild(title);
     card.appendChild(meta);
     card.appendChild(createDownloadButton(file));
-
     eegContainer.appendChild(card);
   });
 }
 
 // CONEXIÓN CON GITHUB
-
 async function fetchJson(url) {
   const response = await fetch(url, {
     headers: {
@@ -537,25 +412,18 @@ async function fetchJson(url) {
   });
 
   if (!response.ok) {
-    throw new Error(
-      `GitHub API error: ${response.status} ${response.statusText}`
-    );
+    throw new Error(`GitHub API error: ${response.status} ${response.statusText}`);
   }
-
   return response.json();
 }
 
 async function fetchRepoFiles(path = "") {
   if (!isRepoConfigured()) return [];
-
-  const { owner, repo, defaultBranch } = getGithubConfig();
-
-  const url =
-    `${getRepoApiUrl()}/contents/${path || ""}?ref=${defaultBranch}`;
+  const { defaultBranch } = getGithubConfig();
+  const url = `${getRepoApiUrl()}/contents/${path || ""}?ref=${defaultBranch}`;
 
   try {
     const items = await fetchJson(url);
-
     if (!Array.isArray(items)) return [];
 
     return items
@@ -566,150 +434,76 @@ async function fetchRepoFiles(path = "") {
         path: item.path,
         name: item.name
       }));
-
   } catch (error) {
-    console.warn(
-      "No se pudieron cargar los archivos del repositorio:",
-      error
-    );
-
+    console.warn("No se pudieron cargar los archivos del repositorio:", error);
     return [];
   }
 }
 
 // CARGAR DATOS DE GITHUB
-
 async function loadGitHubData() {
   if (!isRepoConfigured()) {
-    renderEmpty(
-      stableContainer,
-      "Configura real owner y repo en app.js para cargar las versiones reales de GitHub."
-    );
-
-    renderEmpty(
-      betaContainer,
-      "Configura el repositorio real para mostrar las Betas disponibles."
-    );
-
-    renderEmpty(
-      eegContainer,
-      "Configura el repositorio real para listar los EEG oficiales."
-    );
-
+    renderEmpty(stableContainer, "Configura owner y repo en app.js para cargar las versiones reales de GitHub.");
+    renderEmpty(betaContainer, "Configura el repositorio real para mostrar las Betas disponibles.");
+    renderEmpty(eegContainer, "Configura el repositorio real para listar los EEG oficiales.");
     return;
   }
 
   try {
-    const rootFiles = await fetchRepoFiles(
-      getGithubConfig().versionsPath || ""
-    );
-
-    const eegFiles = await fetchRepoFiles(
-      getGithubConfig().eegPath || ""
-    );
-
-    // Detectar archivos TXT y agrupar sus ediciones.
-
-    const txtFiles = classifyVersionFiles(rootFiles);
-    const groupedFiles = groupVersionFiles(txtFiles);
-
-    // Separar versiones estables y Betas.
+    const rootFiles = await fetchRepoFiles(getGithubConfig().versionsPath || "");
+    const eegFiles = await fetchRepoFiles(getGithubConfig().eegPath || "");
+    const groupedFiles = groupVersionFiles(classifyVersionFiles(rootFiles));
 
     const stable = groupedFiles
-      .filter((file) => !/beta/i.test(file.name))
-      .sort(
-        (a, b) => a.name.localeCompare(
-          b.name,
-          "es",
-          { numeric: true }
-        )
-      );
+      .filter((file) => !/beta/i.test(file.title))
+      .sort((a, b) => a.name.localeCompare(b.name, "es", { numeric: true }));
 
     const beta = groupedFiles
-      .filter((file) => /beta/i.test(file.name))
-      .sort(
-        (a, b) => a.name.localeCompare(
-          b.name,
-          "es",
-          { numeric: true }
-        )
-      );
+      .filter((file) => /beta/i.test(file.title))
+      .sort((a, b) => a.name.localeCompare(b.name, "es", { numeric: true }));
 
     renderStableCards(stable);
     renderBetaCards(beta);
     renderEegCards(eegFiles);
-
   } catch (error) {
     console.error(error);
-
-    renderEmpty(
-      stableContainer,
-      "No se pudieron cargar las versiones desde GitHub."
-    );
-
-    renderEmpty(
-      betaContainer,
-      "No se pudieron cargar las Betas desde GitHub."
-    );
-
-    renderEmpty(
-      eegContainer,
-      "No se pudieron cargar los EEG desde GitHub."
-    );
+    renderEmpty(stableContainer, "No se pudieron cargar las versiones desde GitHub.");
+    renderEmpty(betaContainer, "No se pudieron cargar las Betas desde GitHub.");
+    renderEmpty(eegContainer, "No se pudieron cargar los EEG desde GitHub.");
   }
 }
 
 // NAVEGACIÓN ENTRE PANTALLAS
-
 function bindNavigation() {
   document.querySelectorAll("[data-screen]").forEach((button) => {
     button.addEventListener("click", () => {
       const target = button.dataset.screen;
-
-      if (!target || !screens[target]) return;
-
-      setScreen(target);
+      if (target && screens[target]) setScreen(target);
     });
   });
 
-  const startButton = document.getElementById(
-    "start-download-button"
-  );
-
+  const startButton = document.getElementById("start-download-button");
   if (startButton) {
-    startButton.addEventListener("click", () => {
-      setScreen("downloads");
-    });
+    startButton.addEventListener("click", () => setScreen("downloads"));
   }
 }
 
 // EVENTOS DEL MODAL
-
 if (downloadModalCancel) {
-  downloadModalCancel.addEventListener(
-    "click",
-    closeDownloadModal
-  );
+  downloadModalCancel.addEventListener("click", closeDownloadModal);
 }
 
 if (downloadModal) {
   downloadModal.addEventListener("click", (event) => {
-    if (event.target === downloadModal) {
-      closeDownloadModal();
-    }
+    if (event.target === downloadModal) closeDownloadModal();
   });
 }
 
 if (downloadModalConfirm) {
   downloadModalConfirm.addEventListener("click", async () => {
-    const file =
-      pendingDownloadAction?.online ||
-      pendingDownloadAction?.single;
-
+    const file = pendingDownloadAction?.online || pendingDownloadAction?.single;
     if (!file) return;
-
     closeDownloadModal();
-
     await downloadSelectedFile(file);
   });
 }
@@ -717,17 +511,13 @@ if (downloadModalConfirm) {
 if (downloadModalOffline) {
   downloadModalOffline.addEventListener("click", async () => {
     const file = pendingDownloadAction?.offline;
-
     if (!file) return;
-
     closeDownloadModal();
-
     await downloadSelectedFile(file);
   });
 }
 
 // INICIALIZACIÓN
-
 document.addEventListener("DOMContentLoaded", () => {
   bindNavigation();
   setScreen("home");
