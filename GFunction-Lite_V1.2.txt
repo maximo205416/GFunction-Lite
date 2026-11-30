@@ -1,0 +1,18 @@
+# Gboard Dictionary version:2
+# Gboard Dictionary format:shortcut	word	language_tag	pos_tag
+F2	!		
+F1	?		
+info	GFunction Lite V1.2 		
+help	https://1c2help.pages.dev		
+nov	https://1c2nov.pages.dev		
+upd	https://gfunctionupdater.pages.dev		
+in	¡		
+gra	ª		
+gr	º		
+iv	¿		
+3p	…		
+fli	←		
+fle	→		
+riz	√		
+inf	∞		
+F27			
