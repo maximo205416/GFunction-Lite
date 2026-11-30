@@ -577,3 +577,45 @@ p {
   }
    }
                                 
+
+/* BOTÓN VOLVER ATRÁS */
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 19px;
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 15px;
+  color: #64728b;
+  background: rgba(255,255,255,.8);
+  box-shadow: 0 5px 16px rgba(67,87,130,.07);
+  transition: all .25s ease;
+}
+
+.back-button:hover {
+  color: var(--orange-dark);
+  background: white;
+  transform: translateX(-4px);
+  box-shadow: 0 9px 22px rgba(67,87,130,.12);
+}
+
+/* BOTONES DE VERSIONES BETA */
+.beta-container .download-button,
+#beta-container .download-button {
+  background: linear-gradient(120deg, #a9c8ff, #8baff0);
+  color: #263d64;
+  box-shadow: 0 8px 20px rgba(139,175,240,.22);
+}
+
+.beta-container .download-button:hover,
+#beta-container .download-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 13px 26px rgba(139,175,240,.3);
+}
+
+.beta-container .download-button .btn-icon,
+#beta-container .download-button .btn-icon {
+  background: rgba(255,255,255,.35);
+}
